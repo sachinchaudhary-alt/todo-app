@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taskify – by Sachin Chaudhary</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --card: #1a1a24;
+      --border: #2a2a3a;
+      --accent: #7c6af7;
+      --accent2: #f76ab4;
+      --accent3: #6af7c8;
+      --text: #f0f0f8;
+      --muted: #6b6b8a;
+      --done: #3a3a50;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px 80px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Background blobs */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.15;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 500px; height: 500px;
+      background: var(--accent);
+      top: -150px; left: -150px;
+    }
+    body::after {
+      width: 400px; height: 400px;
+      background: var(--accent2);
+      bottom: -100px; right: -100px;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 580px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .header .emoji {
+      font-size: 48px;
+      display: block;
+      margin-bottom: 12px;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 6px;
+      font-weight: 300;
+    }
+
+    /* Stats bar */
+    .stats {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 28px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+
+    .stat-card {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-card .num {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .stat-card .label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+
+    .stat-card:nth-child(1) .num { color: var(--accent); }
+    .stat-card:nth-child(2) .num { color: var(--accent3); }
+    .stat-card:nth-child(3) .num { color: var(--accent2); }
+
+    /* Input area */
+    .input-area {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    .input-area input {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-area input::placeholder { color: var(--muted); }
+
+    .input-area input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 106, 247, 0.15);
+    }
+
+    .add-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 14px;
+      padding: 16px 24px;
+      color: white;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+
+    .add-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(124, 106, 247, 0.35);
+    }
+
+    .add-btn:active { transform: translateY(0); }
+
+    /* Filter tabs */
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    .filter-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 16px;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    /* Todo list */
+    #todoList {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+
+    .todo-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.3s;
+      animation: slideIn 0.3s ease both;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .todo-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      border-color: var(--accent);
+    }
+
+    .todo-item.done-item {
+      opacity: 0.5;
+    }
+
+    /* Custom checkbox */
+    .check-btn {
+      width: 24px; height: 24px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      font-size: 13px;
+    }
+
+    .check-btn:hover { border-color: var(--accent3); }
+    .check-btn.checked {
+      background: var(--accent3);
+      border-color: var(--accent3);
+      color: #0a0a0f;
+    }
+
+    .todo-text {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 400;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .todo-text.done { text-decoration: line-through; color: var(--muted); }
+
+    .del-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px 8px;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .del-btn:hover {
+      background: rgba(247, 106, 180, 0.15);
+      border-color: var(--accent2);
+      color: var(--accent2);
+    }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--muted);
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .empty .empty-icon { font-size: 48px; margin-bottom: 14px; display: block; }
+    .empty p { font-size: 15px; }
+
+    /* Footer */
+    .footer {
+      margin-top: 50px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 600;
+      font-family: 'Syne', sans-serif;
+    }
+
+    /* Animations */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header">
+      <span class="emoji">✦</span>
+      <h1>Taskify</h1>
+      <p>Stay focused. Get things done.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="num" id="totalCount">0</div>
+        <div class="label">Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="doneCount">0</div>
+        <div class="label">Done</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="pendingCount">0</div>
+        <div class="label">Pending</div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="todoInput" placeholder="What needs to be done?" />
+      <button class="add-btn" onclick="addTodo()">+ Add</button>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+      <button class="filter-btn" onclick="setFilter('pending', this)">Pending</button>
+      <button class="filter-btn" onclick="setFilter('done', this)">Done</button>
+    </div>
+
+    <ul id="todoList"></ul>
+  </div>
+
+  Made with ❤️ by <span>Sachin Chaudhary</span>
+<br>Under the guidance of <span>Respected Pankaj Jindal Sir</span>
+<br>Made for <span>Ccentrik Infotech Private Limited</span> — Training Purpose
+
+  <script>
+    let currentFilter = 'all';
+
+    document.getElementById('todoInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') addTodo();
+    });
+
+    // server se saari tasks maangta hai aur screen par dikhata hai
+    async function loadTodos() {
+      const res = await fetch('/todos');
+      const todos = await res.json();
+
+      const total = todos.length;
+      const done = todos.filter(t => t.done).length;
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('doneCount').textContent = done;
+      document.getElementById('pendingCount').textContent = total - done;
+
+      const list = document.getElementById('todoList');
+      list.innerHTML = '';
+
+      const filtered = todos.filter(t => {
+        if (currentFilter === 'done') return t.done;
+        if (currentFilter === 'pending') return !t.done;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="empty">
+            <span class="empty-icon">${currentFilter === 'done' ? '🎯' : '✨'}</span>
+            <p>${currentFilter === 'done' ? 'Nothing completed yet!' : currentFilter === 'pending' ? 'All caught up!' : 'Add your first task above!'}</p>
+          </div>`;
+        return;
+      }
+
+      filtered.forEach(todo => {
+        const li = document.createElement('li');
+        li.className = `todo-item ${todo.done ? 'done-item' : ''}`;
+        li.innerHTML = `
+          <button class="check-btn ${todo.done ? 'checked' : ''}" onclick="toggleTodo(${todo.id})">
+            ${todo.done ? '✓' : ''}
+          </button>
+          <span class="todo-text ${todo.done ? 'done' : ''}" onclick="toggleTodo(${todo.id})">${todo.text}</span>
+          <button class="del-btn" onclick="deleteTodo(${todo.id})">✕</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    // input box se text lekar server ko POST request bhejta hai
+    async function addTodo() {
+      const input = document.getElementById('todoInput');
+      if (!input.value.trim()) return;
+      await fetch('/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: input.value })
+      });
+      input.value = '';
+      loadTodos();
+    }
+
+    // task complete ya delete karne ke liye server ko request bhejte hain"
+    async function toggleTodo(id) {
+      await fetch(`/todos/${id}`, { method: 'PUT' });
+      loadTodos();
+    }
+
+
+    ///ye bhi same toggleTodo ki tarah hai
+
+    
+//tumne ek word note kiya hoga 'fetch'. ye kya kaam krta hai?? 
+// fetch browser ka built-in function hai jisse hum bina page reload kiye server se baat kar sakte hain. 
+// Jab user Add button dabata hai — page refresh nahi hota, sirf data update hota hai 
+// — yeh fetch ki wajah se hota hai
+    async function deleteTodo(id) {
+      await fetch(`/todos/${id}`, { method: 'DELETE' });
+      loadTodos();
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      loadTodos();
+    }
+
+    loadTodos();
+  </script>
+</body>
+</html>
